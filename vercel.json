@@ -10,5 +10,18 @@
       "includeFiles": "model/garbage.onnx",
       "excludeFiles": "{assets/**,site/**,.venv/**,*.ipynb}"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "garbage-classification-neloy.vercel.app"
+        }
+      ],
+      "destination": "https://which-bin-does-it-go-in.vercel.app/:path*",
+      "permanent": true
+    }
+  ]
 }
