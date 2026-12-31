@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garbage Classification</title>
+<meta name="description" content="Take a photo of one piece of waste and see which of ten bins it belongs in.">
+<meta name="theme-color" content="#f7c600">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/stencil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="yard" id="yard">
+    <header>
+      <h1>Which bin does it go in?</h1>
+      <div class="ask">
+        <p>Take a photo of one piece of waste. The model picks one of ten bins and shows how sure it is.</p>
+        <div class="controls">
+          <label class="choose"><input type="file" id="file" accept="image/*"><span>Choose a photo</span></label>
+          <div class="samples">
+            <span>Or try one of these</span>
+            <button type="button" data-sample="bottle"><img src="samples/bottle.jpg" alt="Water bottle" width="56" height="56"></button>
+            <button type="button" data-sample="shoes"><img src="samples/shoes.jpg" alt="Pink shoes" width="56" height="56"></button>
+            <button type="button" data-sample="shirt"><img src="samples/shirt.jpg" alt="Grey T-shirt" width="56" height="56"></button>
+            <button type="button" data-sample="coin"><img src="samples/coin.jpg" alt="Coin" width="56" height="56"></button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <p class="answer" id="answer" role="status"></p>
+    <ul class="bins" id="bins" aria-label="The ten bins"></ul>
+  </section>
+
+  <section class="record" id="record" hidden>
+    <h2 id="score"></h2>
+    <p id="score-note"></p>
+    <ul class="runs" id="runs"></ul>
+  </section>
+
+  <section class="limits">
+    <h2>What it can't do</h2>
+    <p>It only knows these ten bins. A photo of a cat still lands in one of them.</p>
+    <p>It looks at the whole photo, so one item on a plain background works best.</p>
+    <p>Recycling rules change from place to place. Check yours before you throw something away.</p>
+    <p>Your photo is shrunk in your browser, checked once and not saved.</p>
+  </section>
+</main>
+<footer>
+  <p>Made by <a href="https://github.com/nafisiqbalneloy">Nafis Iqbal Neloy</a>. <a href="https://github.com/nafisiqbalneloy/Garbage-Classification-Using-Deep-Learning">Code and training notebooks</a>. Photos from <a href="https://www.kaggle.com/datasets/sumn2u/garbage-classification-v2">Garbage Classification V2</a>.</p>
+</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>
