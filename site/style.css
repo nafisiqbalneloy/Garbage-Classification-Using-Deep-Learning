@@ -59,7 +59,14 @@ h1 { font-size: clamp(3.2rem, 8.2vw, 7.5rem); }
 .limits { padding: clamp(3rem, 7vw, 6rem) var(--edge); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem clamp(1.5rem, 5vw, 5rem); }
 .limits h2 { grid-column: 1 / -1; }
 .limits p { max-width: 48ch; }
-footer { background: var(--black); color: #fff; padding: 1.75rem var(--edge); }
+/* The ten bins again, seen as a row of lids. */
+footer { background: var(--black); color: #fff; text-align: center; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.lids { height: 1.5rem; background: linear-gradient(90deg, #d8321f 0% 10%, #2f7d3a 10% 20%, #c08a4e 20% 30%, #e58ab4 30% 40%, #8fd0c4 40% 50%, #98a4ad 50% 60%, #f7f7f3 60% 70%, #1f55d6 70% 80%, #5b2e8c 80% 90%, #3d3d3d 90% 100%); }
+.last { padding: clamp(2.5rem, 6vw, 5rem) var(--edge) 1.75rem; font: 800 clamp(2.4rem, 6vw, 5rem)/.95 Stencil, Impact, sans-serif; color: var(--yellow); text-wrap: balance; }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 2rem; padding: 0 var(--edge); }
+footer a { padding: .5rem 0; }
+footer a:hover { color: var(--yellow); }
+footer :focus-visible { outline-color: var(--yellow); }
 
 @media (max-width: 760px) {
   .yard header { grid-template-columns: 1fr; }
