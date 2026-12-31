@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "",
+  "buildCommand": "python3 fetch_model.py",
   "outputDirectory": "site",
   "functions": {
     "api/index.py": {
