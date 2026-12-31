@@ -2,6 +2,8 @@
 
 An image classifier that sorts waste into **10 categories** using transfer learning. A fine-tuned **EfficientNet-B6** (PyTorch) reaches **94.29% accuracy on a held-out test set** and runs on a website: give it a photo and it picks the bin.
 
+**Try it: [garbage-classification-neloy.vercel.app](https://garbage-classification-neloy.vercel.app)**
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-torchvision-ee4c2c)
 ![ONNX](https://img.shields.io/badge/Website-ONNX%20Runtime-orange)

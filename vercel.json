@@ -4,7 +4,6 @@
   "outputDirectory": "site",
   "functions": {
     "api/index.py": {
-      "memory": 1024,
       "maxDuration": 30,
       "includeFiles": "model/garbage.onnx",
       "excludeFiles": "{assets,site}/**"
