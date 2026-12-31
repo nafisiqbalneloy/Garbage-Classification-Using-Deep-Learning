@@ -3,6 +3,7 @@
 
 :root {
   --yellow: #f7c600;
+  --lavender: #c3b1ff;
   --black: #161616;
   --floor: #dfe4e3;
   --edge: clamp(1rem, 3.5vw, 3.5rem);
@@ -15,7 +16,7 @@ h1, h2 { font-family: Stencil, Impact, sans-serif; font-weight: 800; line-height
 :focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
 
 /* The yard: question on top, ten bins below. It fills the first screen. */
-.yard { min-height: 100svh; display: flex; flex-direction: column; background: var(--yellow); }
+.yard { min-height: 100svh; display: flex; flex-direction: column; background: var(--lavender); }
 .yard.over { background: #fff; }
 .yard header { padding: clamp(1.25rem, 3vw, 2.5rem) var(--edge) 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 5vw, 5rem); align-items: end; }
 h1 { font-size: clamp(3.2rem, 8.2vw, 7.5rem); }
