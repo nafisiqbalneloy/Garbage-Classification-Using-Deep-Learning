@@ -1,75 +1,30 @@
-# ♻️ Garbage Classification with EfficientNet-B6
+<h1 align="center">Which bin does it go in?</h1>
 
-An image classifier that sorts waste into **10 categories** using transfer learning. A fine-tuned **EfficientNet-B6** (PyTorch) reaches **94.29% accuracy on a held-out test set** and runs on a website: give it a photo and it picks the bin.
+<p align="center">
+  Take a photo of a piece of waste. A fine-tuned EfficientNet-B6 picks one of ten bins and shows how sure it is.<br>
+  <a href="https://which-bin-does-it-go-in.vercel.app"><b>Try it live</b></a>
+</p>
 
-**Try it: [which-bin-does-it-go-in.vercel.app](https://which-bin-does-it-go-in.vercel.app)**
+<a href="https://which-bin-does-it-go-in.vercel.app"><img src="assets/website.jpg" alt="The website: a photo of pink shoes has opened the purple shoes bin, and the other nine bins are squeezed to the sides"></a>
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-torchvision-ee4c2c)
-![ONNX](https://img.shields.io/badge/Website-ONNX%20Runtime-orange)
-![Test Accuracy](https://img.shields.io/badge/Test%20Accuracy-94.29%25-brightgreen)
+The ten bins are the chart. After a photo is checked, each bin takes up as much width as the model's confidence in it, so a sure answer opens one bin wide and an unsure one leaves several half open.
 
----
+## Results
 
-## 📌 Overview
+The model is right on **94.29%** of 1,839 test photos it never saw in training.
 
-Correct waste sorting is the first step of effective recycling. This project fine-tunes an ImageNet-pretrained EfficientNet-B6 to recognise ten waste types from a photo, and wraps it in a simple web interface where anyone can upload an image and see class probabilities.
+![One bar for each kind of waste, coloured by the bins its test photos went into](assets/results.png)
 
-**Pipeline:** data download → EDA → cleaning → stratified split → training → fine-tuning → evaluation → ONNX export → website.
+Each row is one kind of waste. The colours show which bins its photos went into, so a row in one solid colour means no mistakes.
 
-## 📂 Dataset
+- **Best:** clothes (99%), shoes (97%), battery and biological (96%).
+- **Weakest:** trash (79%). It has the fewest photos and no single look.
+- **Most common mix-ups:** glass taken for metal (11 photos), plastic for glass (8) and plastic for metal (7).
 
-[Garbage Classification V2](https://www.kaggle.com/datasets/sumn2u/garbage-classification-v2) (Kaggle, MIT license). The `original/` folder is used: **12,259 images** across 10 classes.
+<details>
+<summary>Precision, recall and F1 for each class</summary>
 
-| Class | Images | Class | Images |
-|---|---:|---|---:|
-| clothes | 1,892 | paper | 1,336 |
-| glass | 1,736 | metal | 930 |
-| plastic | 1,597 | battery | 756 |
-| shoes | 1,449 | biological | 699 |
-| cardboard | 1,411 | trash | 453 |
-
-The dataset is **class-imbalanced** (`clothes` has roughly 4× the images of `trash`), so the train/val/test split is stratified.
-
-![Class distribution](assets/class_distribution.png)
-
-![Sample images](assets/sample_images.png)
-
-## 🧪 Methodology
-
-**Preprocessing and augmentation**
-- Removed non-image and corrupted files.
-- Resize to **224×224**, normalize with ImageNet mean/std.
-- Training augmentation: horizontal and vertical flips, random rotation (±30°), color jitter (brightness and contrast 0.2).
-
-**Stratified split (`random_state=42`)**
-
-| Train | Validation | Test |
-|---:|---:|---:|
-| 8,581 (70%) | 1,839 (15%) | 1,839 (15%) |
-
-**Model:** `torchvision` EfficientNet-B6 with ImageNet (`IMAGENET1K_V1`) weights; the final classifier layer is replaced with a 10-way linear layer.
-
-**Training**
-1. **Stage 1:** 3 epochs, Adam, lr = 1e-3, cross-entropy loss, batch size 16.
-2. **Stage 2 (fine-tuning):** 2 more epochs at a lower lr = 1e-4.
-
-Trained on a Tesla T4 GPU. The first run was in Google Colab (`Garbage_Classification.ipynb`). The model on the website comes from a second run on Kaggle with the same steps (`Garbage_Train_and_Save.ipynb`), which also saves the model.
-
-## 📊 Results
-
-Results of the model on the website (second run):
-
-| Stage | Train Acc. | Validation Acc. |
-|---|---:|---:|
-| After stage 1 (3 epochs) | 84.49% | 81.57% |
-| After fine-tuning (+2 epochs) | 94.73% | **93.75%** |
-
-| Final evaluation | Accuracy |
-|---|---:|
-| **Held-out test set (1,839 images)** | **94.29%** |
-
-| Class | Precision | Recall | F1 | Test images |
+| Class | Precision | Recall | F1 | Test photos |
 |---|---:|---:|---:|---:|
 | battery | 0.956 | 0.965 | 0.960 | 113 |
 | biological | 0.962 | 0.962 | 0.962 | 105 |
@@ -82,96 +37,69 @@ Results of the model on the website (second run):
 | shoes | 0.977 | 0.972 | 0.975 | 217 |
 | trash | 0.900 | 0.794 | 0.844 | 68 |
 
-The first run scored 94.18% on the same test split.
+</details>
 
-### Confusion matrix (first run)
+## How it works
 
-![Confusion matrix](assets/confusion_matrix.png)
+```mermaid
+flowchart LR
+  A[Photo] --> B[Shrunk in<br>the browser]
+  B --> C[Python function<br>on Vercel]
+  C --> D[EfficientNet-B6<br>in ONNX Runtime]
+  D --> E[Ten scores,<br>ten bins]
+```
 
-- Strongest classes: `clothes` (281 of 284 correct), `shoes`, `cardboard`, `battery`.
-- Most common confusions are between materials that look alike: `glass` ↔ `metal` / `plastic`, and `plastic` ↔ `metal`.
-- `trash` is the weakest class (56 of 68 correct), consistent with it having the fewest training images and being a catch-all category.
+The photo is checked once and not saved.
 
-## 🚀 Getting Started
+**Data.** 12,259 photos in ten classes from [Garbage Classification V2](https://www.kaggle.com/datasets/sumn2u/garbage-classification-v2), split 70 / 15 / 15 into training, validation and test. The split is stratified, because there are four times as many photos of clothes as of trash.
 
-### 1. Clone and install
+**Training.** The model starts from ImageNet weights and gets a new ten-way last layer. It trains for three epochs at a learning rate of 1e-3, then two at 1e-4. Photos are resized to 224 × 224, and training photos are also flipped, rotated and changed in brightness and contrast.
+
+| Epoch | Learning rate | Training accuracy | Validation accuracy |
+|---:|---:|---:|---:|
+| 1 | 1e-3 | 71.29% | 79.55% |
+| 2 | 1e-3 | 81.07% | 86.84% |
+| 3 | 1e-3 | 84.49% | 81.57% |
+| 4 | 1e-4 | 91.80% | 93.04% |
+| 5 | 1e-4 | 94.73% | 93.75% |
+
+**Export.** The trained model is saved as ONNX with 16-bit weights, which halves it to 83 MB. That is small enough to run in a Vercel function without a GPU.
+
+## Use the model yourself
 
 ```bash
 git clone https://github.com/nafisiqbalneloy/Garbage-Classification-Using-Deep-Learning.git
 cd Garbage-Classification-Using-Deep-Learning
-pip install torch torchvision gradio pillow scikit-learn matplotlib seaborn pandas kaggle
+pip install -r requirements.txt
+python fetch_model.py
 ```
 
-### 2. Download the dataset
-
-Put your Kaggle API token at `~/.kaggle/kaggle.json`, then:
-
-```bash
-kaggle datasets download sumn2u/garbage-classification-v2
-unzip garbage-classification-v2.zip -d garbage-classification
-```
-
-### 3. Train and evaluate
-
-Open `Garbage_Classification.ipynb` (written for Google Colab with a GPU) and run all cells. Adjust `data_dir` if your dataset lives elsewhere. The notebook saves `garbage_eff_b6.pth` after stage 1 and `garbage_eff_b6_finetuned.pth` after fine-tuning.
-
-### 4. Launch the web app
-
-The last cells of the notebook start the Gradio demo. To run it on its own, with the fine-tuned weights in the same folder:
+`fetch_model.py` downloads the [trained model](https://www.kaggle.com/datasets/mdnafisiqbalneloy/garbage-classification-efficientnet-b6-model) from Kaggle. Then, in Python:
 
 ```python
-import torch, torch.nn as nn
-from torchvision import models, transforms
-import gradio as gr
+from pathlib import Path
+from api.index import classify
 
-class_names = ['battery', 'biological', 'cardboard', 'clothes', 'glass',
-               'metal', 'paper', 'plastic', 'shoes', 'trash']
-
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-model = models.efficientnet_b6(weights=None)
-model.classifier[1] = nn.Linear(model.classifier[1].in_features, len(class_names))
-model.load_state_dict(torch.load('garbage_eff_b6_finetuned.pth', map_location=device))
-model.to(device).eval()
-
-tf = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-])
-
-def predict(img):
-    x = tf(img.convert('RGB')).unsqueeze(0).to(device)
-    with torch.no_grad():
-        p = torch.softmax(model(x)[0], dim=0)
-    return {c: float(p[i]) for i, c in enumerate(class_names)}
-
-gr.Interface(predict, gr.Image(type='pil'), gr.Label(num_top_classes=5),
-             title='Garbage Classification System').launch()
+scores = classify(Path('site/samples/shoes.jpg').read_bytes())
+print(max(scores, key=scores.get))  # shoes
 ```
 
-Class order is alphabetical, matching `ImageFolder`.
+To train it again, open `Garbage_Train_and_Save.ipynb` on Kaggle or Google Colab. The steps are at the top of the notebook. On a Kaggle T4 GPU the whole run took about 25 minutes.
 
-## 🗂️ Project Structure
+## What's in this repo
 
-```
-.
-├── Garbage_Classification.ipynb   # EDA, first training run, evaluation
-├── Garbage_Train_and_Save.ipynb   # Second run: trains, saves and exports the model
-├── api/index.py                   # Checks a photo with the model
-├── fetch_model.py                 # Downloads the trained model before each deploy
-├── site/                          # The website
-├── assets/                        # Figures used in this README
-└── README.md
-```
+| Path | What it is |
+|---|---|
+| `Garbage_Classification.ipynb` | The first notebook: a look at the data, training and testing (94.18%) |
+| `Garbage_Train_and_Save.ipynb` | The second run, which made the model on the website (94.29%) |
+| `api/index.py` | Checks one photo with the model |
+| `site/` | The website, in plain HTML, CSS and JavaScript |
+| `fetch_model.py` | Downloads the model before each deploy |
 
-> The trained model is not in the repo. It is on Kaggle: [Garbage Classification EfficientNet-B6 Model](https://www.kaggle.com/datasets/mdnafisiqbalneloy/garbage-classification-efficientnet-b6-model). The website uses `garbage.onnx`, which has 16-bit weights, so it is about half the size.
+## What it can't do
 
-## 🔭 Future Work
+- It only knows these ten bins. A photo of a cat still lands in one of them.
+- It looks at the whole photo, so one item on a plain background works best.
+- Recycling rules change from place to place, so check yours.
 
-- Add a learning-rate scheduler, early stopping and more epochs.
-- Handle class imbalance (weighted loss or oversampling), especially for `trash`.
-- Compare with other backbones (e.g. EfficientNet-B2, MobileNet) for a lighter deployment.
-
-## 📄 License
-
-via [sumn2u/garbage-classification-v2](https://www.kaggle.com/datasets/sumn2u/garbage-classification-v2).
+The photo dataset is shared under the MIT licence by its author.
