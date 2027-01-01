@@ -106,11 +106,13 @@ async function check(getBlob) {
   }
 }
 
-$('file').addEventListener('change', (e) => {
-  const [file] = e.target.files;
-  if (file) check(async () => file);
-  e.target.value = '';
-});
+for (const id of ['file', 'camera']) {
+  $(id).addEventListener('change', (e) => {
+    const [file] = e.target.files;
+    if (file) check(async () => file);
+    e.target.value = '';
+  });
+}
 for (const button of document.querySelectorAll('[data-sample]')) {
   button.addEventListener('click', () => check(async () => (await fetch(`samples/${button.dataset.sample}.jpg`)).blob()));
 }

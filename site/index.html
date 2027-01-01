@@ -18,7 +18,10 @@
       <div class="ask">
         <p>Take a photo of one piece of waste. The model picks one of ten bins and shows how sure it is.</p>
         <div class="controls">
-          <label class="choose"><input type="file" id="file" accept="image/*"><span>Choose a photo</span></label>
+          <div class="pick">
+            <label class="choose camera"><input type="file" id="camera" accept="image/*" capture="environment"><span>Take a photo</span></label>
+            <label class="choose"><input type="file" id="file" accept="image/*"><span>Choose a photo</span></label>
+          </div>
           <div class="samples">
             <span>Or try one of these</span>
             <button type="button" data-sample="bottle"><img src="samples/bottle.jpg" alt="Water bottle" width="56" height="56"></button>

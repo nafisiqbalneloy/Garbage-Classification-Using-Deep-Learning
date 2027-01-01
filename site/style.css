@@ -26,6 +26,13 @@ h1 { font-size: clamp(3.2rem, 8.2vw, 7.5rem); }
 .choose:hover { background: #3a3a3a; }
 .choose input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .choose:focus-within { outline: 3px solid var(--black); outline-offset: 3px; }
+.pick { display: flex; flex-wrap: wrap; gap: .6rem; }
+/* Only phones and tablets open a camera here, so the button stays hidden elsewhere. */
+.camera { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .camera { display: block; }
+  .camera + .choose { background: none; color: var(--black); box-shadow: inset 0 0 0 3px var(--black); }
+}
 .samples { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .samples span { font-size: .9375rem; margin-right: .25rem; }
 .samples button { padding: 0; border: 0; background: none; cursor: pointer; }
