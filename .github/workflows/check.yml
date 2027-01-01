@@ -1,0 +1,12 @@
+name: check
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version-file: .python-version }
+      - run: pip install -r requirements.txt pytest
+      - run: python fetch_model.py
+      - run: python -m pytest -v

@@ -84,6 +84,13 @@ scores = classify(Path('site/samples/shoes.jpg').read_bytes())
 print(max(scores, key=scores.get))  # shoes
 ```
 
+To check that everything works, run the tests. GitHub also runs them on every push.
+
+```bash
+pip install pytest
+python -m pytest
+```
+
 To train it again, open `Garbage_Train_and_Save.ipynb` on Kaggle or Google Colab. The steps are at the top of the notebook. On a Kaggle T4 GPU the whole run took about 25 minutes.
 
 ## What's in this repo
@@ -94,6 +101,7 @@ To train it again, open `Garbage_Train_and_Save.ipynb` on Kaggle or Google Colab
 | `Garbage_Train_and_Save.ipynb` | The second run, which made the model on the website (94.29%) |
 | `api/index.py` | Checks one photo with the model |
 | `site/` | The website, in plain HTML, CSS and JavaScript |
+| `tests/` | Four small checks that the code still works |
 | `fetch_model.py` | Downloads the model before each deploy |
 
 ## What it can't do
